@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Хвалить нельзя критиковать</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Isolated styles with .grow-trainer prefix */
+        .grow-trainer * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        .grow-trainer {
+            --cosmic-latte: #FFF8E7;
+            --sangria: #930500;
+            --cornflower: #95BBEA;
+            --dark-text: #2C1810;
+            --light-text: #6B4423;
+            --shadow: rgba(147, 5, 0, 0.08);
+            
+            font-family: 'Manrope', sans-serif;
+            background: var(--cosmic-latte);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Checkerboard background pattern */
+        .grow-trainer::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(45deg, rgba(149, 187, 234, 0.03) 25%, transparent 25%),
+                linear-gradient(-45deg, rgba(149, 187, 234, 0.03) 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, rgba(149, 187, 234, 0.03) 75%),
+                linear-gradient(-45deg, transparent 75%, rgba(149, 187, 234, 0.03) 75%);
+            background-size: 40px 40px;
+            background-position: 0 0, 0 20px, 20px -20px, -20px 0px;
+            opacity: 0.5;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .grow-trainer__container {
+            max-width: 680px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .grow-trainer__header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .grow-trainer__title {
+            font-size: clamp(28px, 6vw, 42px);
+            font-weight: 800;
+            color: var(--sangria);
+            line-height: 1.2;
+            margin-bottom: 12px;
+            letter-spacing: -0.02em;
+        }
+
+        .grow-trainer__subtitle {
+            font-size: clamp(16px, 3vw, 18px);
+            font-weight: 500;
+            color: var(--light-text);
+            line-height: 1.5;
+        }
+
+        /* Progress indicator */
+        .grow-trainer__progress {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px var(--shadow);
+            animation: fadeIn 0.6s ease 0.2s both;
+        }
+
+        .grow-trainer__progress-step {
+            flex: 1;
+            text-align: center;
+            position: relative;
+            transition: all 0.4s ease;
+        }
+
+        .grow-trainer__progress-step:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            top: 20px;
+            right: -50%;
+            width: 100%;
+            height: 3px;
+            background: rgba(149, 187, 234, 0.2);
+            transition: background 0.4s ease;
+        }
+
+        .grow-trainer__progress-step.active:not(:last-child)::after {
+            background: var(--cornflower);
+        }
+
+        .grow-trainer__progress-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(149, 187, 234, 0.15);
+            margin: 0 auto 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--light-text);
+            transition: all 0.4s ease;
+            border: 3px solid transparent;
+        }
+
+        .grow-trainer__progress-step.active .grow-trainer__progress-icon {
+            background: var(--cornflower);
+            color: white;
+            border-color: var(--cornflower);
+            transform: scale(1.1);
+        }
+
+        .grow-trainer__progress-step.completed .grow-trainer__progress-icon {
+            background: var(--sangria);
+            color: white;
+            border-color: var(--sangria);
+        }
+
+        .grow-trainer__progress-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--light-text);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Metrics bars */
+        .grow-trainer__metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 30px;
+            animation: fadeIn 0.6s ease 0.3s both;
+        }
+
+        .grow-trainer__metric {
+            background: white;
+            padding: 16px;
+            border-radius: 16px;
+            box-shadow: 0 2px 12px var(--shadow);
+        }
+
+        .grow-trainer__metric-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--light-text);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .grow-trainer__metric-bar {
+            height: 8px;
+            background: rgba(149, 187, 234, 0.15);
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .grow-trainer__metric-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--cornflower), var(--sangria));
+            border-radius: 4px;
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .grow-trainer__metric-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* Card styles */
+        .grow-trainer__card {
+            background: white;
+            border-radius: 24px;
+            padding: 32px;
+            box-shadow: 0 8px 32px var(--shadow);
+            margin-bottom: 20px;
+            animation: slideUp 0.6s ease both;
+        }
+
+        .grow-trainer__stage-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--sangria);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 16px;
+        }
+
+        .grow-trainer__context {
+            font-size: 16px;
+            line-height: 1.7;
+            color: var(--dark-text);
+            margin-bottom: 24px;
+            padding: 20px;
+            background: rgba(149, 187, 234, 0.06);
+            border-radius: 16px;
+            border-left: 4px solid var(--cornflower);
+        }
+
+        .grow-trainer__employee-speech {
+            font-size: 17px;
+            line-height: 1.6;
+            color: var(--dark-text);
+            font-weight: 500;
+            margin-bottom: 28px;
+            padding: 24px;
+            background: linear-gradient(135deg, rgba(255, 248, 231, 0.8), rgba(149, 187, 234, 0.08));
+            border-radius: 20px;
+            position: relative;
+        }
+
+        .grow-trainer__employee-speech::before {
+            content: '💬';
+            position: absolute;
+            top: -12px;
+            left: 20px;
+            font-size: 24px;
+        }
+
+        .grow-trainer__choices {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .grow-trainer__choice {
+            background: white;
+            border: 2px solid rgba(149, 187, 234, 0.2);
+            border-radius: 16px;
+            padding: 20px 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 16px;
+            line-height: 1.6;
+            color: var(--dark-text);
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .grow-trainer__choice::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(149, 187, 234, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .grow-trainer__choice:hover {
+            border-color: var(--cornflower);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px var(--shadow);
+        }
+
+        .grow-trainer__choice:hover::before {
+            left: 100%;
+        }
+
+        .grow-trainer__choice:active {
+            transform: translateY(0);
+        }
+
+        /* Feedback popup */
+        .grow-trainer__feedback {
+            position: fixed;
+            bottom: -100%;
+            left: 0;
+            right: 0;
+            background: white;
+            padding: 28px 24px;
+            box-shadow: 0 -4px 32px rgba(0, 0, 0, 0.15);
+            border-radius: 24px 24px 0 0;
+            z-index: 1000;
+            transition: bottom 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .grow-trainer__feedback.show {
+            bottom: 0;
+        }
+
+        .grow-trainer__feedback-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .grow-trainer__feedback-icon {
+            font-size: 28px;
+        }
+
+        .grow-trainer__feedback-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--dark-text);
+        }
+
+        .grow-trainer__feedback-text {
+            font-size: 15px;
+            line-height: 1.7;
+            color: var(--light-text);
+            margin-bottom: 20px;
+        }
+
+        .grow-trainer__employee-reaction {
+            margin-top: 16px;
+            padding: 16px;
+            background: linear-gradient(135deg, rgba(149, 187, 234, 0.08), rgba(255, 248, 231, 0.6));
+            border-radius: 12px;
+            border-left: 3px solid var(--cornflower);
+            margin-bottom: 20px;
+        }
+
+        .grow-trainer__employee-reaction-header {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--dark-text);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .grow-trainer__employee-reaction-text {
+            font-size: 15px;
+            line-height: 1.6;
+            color: var(--dark-text);
+            font-style: italic;
+        }
+
+        .grow-trainer__feedback-btn {
+            width: 100%;
+            padding: 16px;
+            background: var(--sangria);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Manrope', sans-serif;
+        }
+
+        .grow-trainer__feedback-btn:hover {
+            background: #7a0400;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(147, 5, 0, 0.3);
+        }
+
+        /* Results screen */
+        .grow-trainer__results {
+            text-align: center;
+        }
+
+        .grow-trainer__results-badge {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 24px;
+            background: linear-gradient(135deg, var(--sangria), #c20600);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            box-shadow: 0 8px 32px rgba(147, 5, 0, 0.3);
+            animation: bounceIn 0.8s ease;
+        }
+
+        .grow-trainer__results-title {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--sangria);
+            margin-bottom: 16px;
+        }
+
+        .grow-trainer__results-level {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--dark-text);
+            margin-bottom: 24px;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, rgba(149, 187, 234, 0.15), rgba(255, 248, 231, 0.8));
+            border-radius: 12px;
+            display: inline-block;
+        }
+
+        .grow-trainer__results-summary {
+            font-size: 16px;
+            line-height: 1.8;
+            color: var(--light-text);
+            margin-bottom: 32px;
+            text-align: left;
+        }
+
+        .grow-trainer__results-summary strong {
+            color: var(--sangria);
+            font-weight: 700;
+        }
+
+        .grow-trainer__cta {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .grow-trainer__btn {
+            padding: 18px 32px;
+            border-radius: 14px;
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            font-family: 'Manrope', sans-serif;
+        }
+
+        .grow-trainer__btn--primary {
+            background: var(--sangria);
+            color: white;
+        }
+
+        .grow-trainer__btn--primary:hover {
+            background: #7a0400;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(147, 5, 0, 0.3);
+        }
+
+        .grow-trainer__btn--secondary {
+            background: white;
+            color: var(--sangria);
+            border: 2px solid var(--sangria);
+        }
+
+        .grow-trainer__btn--secondary:hover {
+            background: var(--sangria);
+            color: white;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes bounceIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.3);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            70% {
+                transform: scale(0.9);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            .grow-trainer {
+                padding: 16px;
+            }
+
+            .grow-trainer__card {
+                padding: 24px 20px;
+            }
+
+            .grow-trainer__progress {
+                padding: 16px 12px;
+            }
+
+            .grow-trainer__progress-icon {
+                width: 36px;
+                height: 36px;
+                font-size: 14px;
+            }
+
+            .grow-trainer__progress-label {
+                font-size: 10px;
+            }
+
+            .grow-trainer__metrics {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Hidden state */
+        .hidden {
+            display: none !important;
+        }
+
+        /* Character selection */
+        .grow-trainer__character-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-top: 24px;
+        }
+
+        .grow-trainer__character-card {
+            background: linear-gradient(135deg, rgba(255, 248, 231, 0.8), rgba(149, 187, 234, 0.08));
+            border: 2px solid rgba(149, 187, 234, 0.2);
+            border-radius: 20px;
+            padding: 28px 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .grow-trainer__character-card:hover {
+            border-color: var(--cornflower);
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px var(--shadow);
+        }
+
+        .grow-trainer__character-emoji {
+            font-size: 56px;
+            margin-bottom: 16px;
+        }
+
+        .grow-trainer__character-name {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--dark-text);
+            margin-bottom: 12px;
+        }
+
+        .grow-trainer__character-desc {
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--light-text);
+            margin-bottom: 16px;
+        }
+
+        .grow-trainer__character-badge {
+            display: inline-block;
+            padding: 6px 14px;
+            background: var(--sangria);
+            color: white;
+            font-size: 12px;
+            font-weight: 700;
+            border-radius: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Character header in intro */
+        .grow-trainer__character-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(149, 187, 234, 0.1), rgba(255, 248, 231, 0.6));
+            border-radius: 16px;
+            margin-bottom: 24px;
+        }
+
+        .grow-trainer__character-emoji-large {
+            font-size: 48px;
+        }
+
+        .grow-trainer__character-name-large {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--dark-text);
+            margin-bottom: 4px;
+        }
+
+        .grow-trainer__character-difficulty {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--sangria);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Character badge during training */
+        .grow-trainer__character-badge-small {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(149, 187, 234, 0.12);
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--dark-text);
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 640px) {
+            .grow-trainer__character-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="grow-trainer">
+        <div class="grow-trainer__container">
+            <!-- Header -->
+            <div class="grow-trainer__header">
+                <h1 class="grow-trainer__title">Хвалить нельзя критиковать</h1>
+                <p class="grow-trainer__subtitle">Тренажер коучингового фидбека по модели GROW</p>
+            </div>
+
+            <!-- Progress -->
+            <div class="grow-trainer__progress">
+                <div class="grow-trainer__progress-step" data-step="goal">
+                    <div class="grow-trainer__progress-icon">G</div>
+                    <div class="grow-trainer__progress-label">Goal</div>
+                </div>
+                <div class="grow-trainer__progress-step" data-step="reality">
+                    <div class="grow-trainer__progress-icon">R</div>
+                    <div class="grow-trainer__progress-label">Reality</div>
+                </div>
+                <div class="grow-trainer__progress-step" data-step="options">
+                    <div class="grow-trainer__progress-icon">O</div>
+                    <div class="grow-trainer__progress-label">Options</div>
+                </div>
+                <div class="grow-trainer__progress-step" data-step="will">
+                    <div class="grow-trainer__progress-icon">W</div>
+                    <div class="grow-trainer__progress-label">Will</div>
+                </div>
+            </div>
+
+            <!-- Metrics -->
+            <div class="grow-trainer__metrics">
+                <div class="grow-trainer__metric">
+                    <div class="grow-trainer__metric-label">Доверие</div>
+                    <div class="grow-trainer__metric-bar">
+                        <div class="grow-trainer__metric-fill" id="trust-bar" style="width: 50%"></div>
+                    </div>
+                </div>
+                <div class="grow-trainer__metric">
+                    <div class="grow-trainer__metric-label">Результат</div>
+                    <div class="grow-trainer__metric-bar">
+                        <div class="grow-trainer__metric-fill" id="result-bar" style="width: 50%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content container -->
+            <div id="content"></div>
+
+            <!-- Feedback popup -->
+            <div class="grow-trainer__feedback" id="feedback">
+                <div class="grow-trainer__feedback-header">
+                    <span class="grow-trainer__feedback-icon" id="feedback-icon"></span>
+                    <h3 class="grow-trainer__feedback-title" id="feedback-title"></h3>
+                </div>
+                <div id="feedback-content"></div>
+                <button class="grow-trainer__feedback-btn" onclick="closeFeedback()">Понятно, продолжить</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Character profiles
+        const characters = {
+            maxim: {
+                name: "Максим",
+                emoji: "😊",
+                description: "Молодой специалист, открыт к обучению, немного неуверен в себе",
+                difficulty: "Легкий уровень",
+                intro: {
+                    context: "Ваш сотрудник Максим выполнил задачу в срок. Результат соответствует ТЗ, но вы видите потенциал для улучшения. Максим — молодой специалист, который обычно соглашается с фидбеком и готов к обучению.",
+                    employee: "Я просто сделал все по ТЗ, вроде нормально вышло..."
+                }
+            },
+            anna: {
+                name: "Анна",
+                emoji: "💼",
+                description: "Опытный специалист, уверена в своей правоте, склонна защищаться",
+                difficulty: "Сложный уровень",
+                intro: {
+                    context: "Ваш сотрудник Анна выполнила задачу в срок. Результат соответствует ТЗ, но вы видите потенциал для улучшения. Анна — опытный специалист, который склонен защищаться и сопротивляться критике.",
+                    employee: "Я все сделала по ТЗ, как всегда. Не понимаю, в чем может быть проблема..."
+                }
+            }
+        };
+
+        // Scenario data
+        const scenarios = {
+            maxim: {
+                intro: characters.maxim.intro,
+                stages: {
+                    goal: {
+                        title: "Этап 1: Goal — Определяем цель",
+                        context: "Ваша задача: перевести разговор от «просто похвалы» к фокусу на развитие и улучшение.",
+                        employee: "Я просто сделал все по ТЗ, вроде нормально вышло...",
+                        choices: [
+                            {
+                                text: "Да, все отлично! Молодец, так держать. 👍",
+                                type: "weak",
+                                feedback: {
+                                    title: "Упущенная возможность",
+                                    icon: "😕",
+                                    text: "Это классическая похвала, но она не мотивирует к росту. Сотрудник не понимает, куда двигаться дальше. Вы упустили шанс поговорить о развитии.",
+                                    impact: { trust: 5, result: -10 }
+                                }
+                            },
+                            {
+                                text: "Результат хороший. А если бы у нас было в 2 раза больше времени, что бы ты изменил?",
+                                type: "grow",
+                                feedback: {
+                                    title: "Отличный старт! 🎯",
+                                    icon: "✨",
+                                    text: "Вы открыли пространство для размышлений о качестве, не критикуя текущий результат. Максим начинает думать о потенциале улучшения.",
+                                    impact: { trust: 15, result: 15 }
+                                }
+                            },
+                            {
+                                text: "Нормально — это слабовато. Давай разберем, где можно было сделать лучше.",
+                                type: "directive",
+                                feedback: {
+                                    title: "Слишком директивно",
+                                    icon: "⚠️",
+                                    text: "Критика без контекста может демотивировать. Сотрудник закроется, вместо того чтобы открыться для обсуждения возможностей.",
+                                    impact: { trust: -10, result: 5 }
+                                }
+                            }
+                        ]
+                    },
+                    reality: {
+                        title: "Этап 2: Reality — Исследуем реальность",
+                        context: "Задача: помочь сотруднику самому оценить ситуацию через открытые вопросы.",
+                        employee: "Хм... Наверное, мог бы больше времени уделить UX. Но я думал, что это не так важно для MVP.",
+                        choices: [
+                            {
+                                text: "Ага, UX действительно важен. Давай в следующий раз сделаешь лучше.",
+                                type: "weak",
+                                feedback: {
+                                    title: "Упущен момент",
+                                    icon: "😐",
+                                    text: "Вы согласились, но не помогли Максиму глубже осознать ситуацию. Коучинг — это не советы, а вопросы, которые ведут к инсайтам.",
+                                    impact: { trust: 0, result: -5 }
+                                }
+                            },
+                            {
+                                text: "Что именно в UX, по-твоему, могло бы изменить восприятие продукта пользователями?",
+                                type: "grow",
+                                feedback: {
+                                    title: "Вы на верном пути! 🔍",
+                                    icon: "💡",
+                                    text: "Открытый вопрос помогает Максиму самому прийти к выводам. Он начинает анализировать ситуацию глубже, а не просто соглашаться с вами.",
+                                    impact: { trust: 10, result: 15 }
+                                }
+                            },
+                            {
+                                text: "Ты прав, для MVP UX не критичен. Главное — функционал работает.",
+                                type: "directive",
+                                feedback: {
+                                    title: "Потеря фокуса",
+                                    icon: "📉",
+                                    text: "Вы согласились со стандартным подходом, но не подтолкнули к размышлениям о качестве. Результат: сотрудник продолжит работать на уровне «достаточно хорошо».",
+                                    impact: { trust: 5, result: -10 }
+                                }
+                            }
+                        ]
+                    },
+                    options: {
+                        title: "Этап 3: Options — Ищем варианты",
+                        context: "Задача: стимулировать сотрудника самому предложить решения, а не давать готовые ответы.",
+                        employee: "Ну, можно было бы добавить анимацию загрузки и улучшить навигацию... Но я не уверен, что это стоило времени.",
+                        choices: [
+                            {
+                                text: "Да, давай в следующий раз так и сделаем. Добавь это в план.",
+                                type: "weak",
+                                feedback: {
+                                    title: "Директивный стиль",
+                                    icon: "👔",
+                                    text: "Вы решили за Максима. Коучинг — это не командование, а помощь человеку найти собственные решения и взять на них ответственность.",
+                                    impact: { trust: -5, result: 5 }
+                                }
+                            },
+                            {
+                                text: "Интересные идеи! Какой из этих вариантов, на твой взгляд, даст максимальный эффект при минимальных затратах?",
+                                type: "grow",
+                                feedback: {
+                                    title: "Мастерский вопрос! 🎓",
+                                    icon: "🌟",
+                                    text: "Вы помогаете Максиму приоритизировать самостоятельно. Он учится не просто генерировать идеи, но и оценивать их с точки зрения эффективности.",
+                                    impact: { trust: 15, result: 20 }
+                                }
+                            },
+                            {
+                                text: "Анимация загрузки — это мелочь. Лучше сосредоточься на более серьезных вещах.",
+                                type: "directive",
+                                feedback: {
+                                    title: "Обесценивание идей",
+                                    icon: "❌",
+                                    text: "Вы обесценили предложение Максима. В следующий раз он может вообще не делиться идеями. Коуч поддерживает исследование вариантов, а не отсекает их.",
+                                    impact: { trust: -15, result: -5 }
+                                }
+                            }
+                        ]
+                    },
+                    will: {
+                        title: "Этап 4: Will — Фиксируем договоренности",
+                        context: "Задача: закрепить конкретные действия и создать ответственность за результат.",
+                        employee: "Думаю, можно начать с навигации. Это займет пару часов и сразу улучшит пользовательский опыт.",
+                        choices: [
+                            {
+                                text: "Ок, давай так и сделаем. Жду результат к пятнице.",
+                                type: "weak",
+                                feedback: {
+                                    title: "Слабое закрытие",
+                                    icon: "🤷",
+                                    text: "Договоренность слишком расплывчатая. Нет конкретики: что именно делаем, как поймем, что готово, кто за что отвечает. Вероятность выполнения — низкая.",
+                                    impact: { trust: 0, result: 0 }
+                                }
+                            },
+                            {
+                                text: "Отличный план! Давай зафиксируем: к пятнице ты доработаешь навигацию и покажешь мне черновик. Какая поддержка тебе нужна от меня?",
+                                type: "grow",
+                                feedback: {
+                                    title: "Идеально! 🏆",
+                                    icon: "🎉",
+                                    text: "Вы создали конкретную договоренность с дедлайном и предложили поддержку. Максим четко понимает следующий шаг и чувствует, что вы рядом. Это и есть коучинг!",
+                                    impact: { trust: 20, result: 25 }
+                                }
+                            },
+                            {
+                                text: "Хорошо, но убедись, что это не помешает основным задачам. Приоритеты важнее.",
+                                type: "directive",
+                                feedback: {
+                                    title: "Недоверие решению",
+                                    icon: "🚫",
+                                    text: "Вы согласились, но сразу усомнились в приоритетах. Это подрывает уверенность сотрудника в своих решениях и снижает мотивацию действовать.",
+                                    impact: { trust: -10, result: -10 }
+                                }
+                            }
+                        ]
+                    }
+                }
+            },
+            anna: {
+                intro: characters.anna.intro,
+                stages: {
+                    goal: {
+                        title: "Этап 1: Goal — Определяем цель",
+                        context: "Ваша задача: перевести разговор от защиты к фокусу на развитие. Анна склонна защищаться — важно не атаковать, а открыть диалог.",
+                        employee: "Я все сделала по ТЗ, как всегда. Не понимаю, в чем может быть проблема...",
+                        choices: [
+                            {
+                                text: "Проблемы нет, все хорошо. Просто хотел обсудить, как можно развить этот результат.",
+                                type: "weak",
+                                feedback: {
+                                    title: "Слишком мягко",
+                                    icon: "😕",
+                                    text: "Вы сразу сдали позиции. Анна не поняла, зачем вообще этот разговор, если «все хорошо». Коучинг требует ясности цели с самого начала.",
+                                    impact: { trust: 5, result: -15 }
+                                },
+                                employee_reaction: "Тогда зачем разговор? У меня еще куча задач..."
+                            },
+                            {
+                                text: "Результат соответствует ТЗ — это факт. А что, если мы подумаем, как превратить «соответствует» в «превосходит ожидания»?",
+                                type: "grow",
+                                feedback: {
+                                    title: "Сильное начало! 🎯",
+                                    icon: "✨",
+                                    text: "Вы признали результат, но сместили фокус на рост. Анна видит, что вы не критикуете, а приглашаете к диалогу о качестве. Защита снижается.",
+                                    impact: { trust: 15, result: 20 }
+                                },
+                                employee_reaction: "Хм... Ну, превосходить — это интересно. Но что именно вы имеете в виду?"
+                            },
+                            {
+                                text: "Соответствие ТЗ — это минимум. Нам нужно стремиться к большему.",
+                                type: "directive",
+                                feedback: {
+                                    title: "Столкновение лоб в лоб",
+                                    icon: "⚠️",
+                                    text: "Прямая критика включает защиту. Анна воспринимает это как обесценивание ее работы. Вместо диалога вы получаете сопротивление.",
+                                    impact: { trust: -15, result: 0 }
+                                },
+                                employee_reaction: "То есть моей работы недостаточно? Я всегда делаю качественно, другие не жалуются..."
+                            }
+                        ]
+                    },
+                    reality: {
+                        title: "Этап 2: Reality — Исследуем реальность",
+                        context: "Задача: помочь Анне самой увидеть возможности для роста, не давя авторитетом.",
+                        employee: "Я работаю по отработанной схеме, которая всегда приносит результат. Зачем что-то менять?",
+                        choices: [
+                            {
+                                text: "Ты права, зачем менять то, что работает. Давай оставим как есть.",
+                                type: "weak",
+                                feedback: {
+                                    title: "Полная капитуляция",
+                                    icon: "😐",
+                                    text: "Вы согласились со статусом-кво. Анна не получила импульса к развитию. Коучинг — это про вызов, а не про комфорт.",
+                                    impact: { trust: 5, result: -20 }
+                                },
+                                employee_reaction: "Вот и отлично. Тогда можно идти?"
+                            },
+                            {
+                                text: "Схема работает — это здорово. А как ты думаешь, что могло бы сделать результат еще более впечатляющим для клиента?",
+                                type: "grow",
+                                feedback: {
+                                    title: "Мастерский вопрос! 🔍",
+                                    icon: "💡",
+                                    text: "Вы признали успех схемы, но задали вопрос, который сдвигает фокус на клиента. Анна начинает думать не о защите, а о ценности.",
+                                    impact: { trust: 15, result: 20 }
+                                },
+                                employee_reaction: "Хм... Наверное, клиенты ценят скорость внедрения. Можно было бы оптимизировать процесс настройки..."
+                            },
+                            {
+                                text: "Отработанная схема — это хорошо, но рынок меняется. Нужно адаптироваться.",
+                                type: "directive",
+                                feedback: {
+                                    title: "Обесценивание опыта",
+                                    icon: "📉",
+                                    text: "Вы обесценили наработки Анны, сославшись на абстрактный «рынок». Это усиливает защиту. Коуч работает с конкретикой, а не с общими фразами.",
+                                    impact: { trust: -10, result: -5 }
+                                },
+                                employee_reaction: "Мой подход актуален. Если есть конкретные претензии — давайте обсудим их напрямую."
+                            }
+                        ]
+                    },
+                    options: {
+                        title: "Этап 3: Options — Ищем варианты",
+                        context: "Задача: стимулировать Анну генерировать идеи, а не защищать текущий подход.",
+                        employee: "Я вижу только один вариант — оптимизировать процесс настройки. Но это потребует времени, которого нет.",
+                        choices: [
+                            {
+                                text: "Понимаю, времени действительно мало. Давай тогда оставим все как есть.",
+                                type: "weak",
+                                feedback: {
+                                    title: "Согласие с ограничениями",
+                                    icon: "👔",
+                                    text: "Вы приняли первое возражение как окончательное. Коуч помогает найти решения, несмотря на ограничения, а не капитулирует перед ними.",
+                                    impact: { trust: 0, result: -15 }
+                                },
+                                employee_reaction: "Хорошо. Тогда все понятно."
+                            },
+                            {
+                                text: "Если бы время не было ограничением, какие еще варианты улучшения ты бы рассмотрела? Давай подумаем широко, а потом выберем реалистичное.",
+                                type: "grow",
+                                feedback: {
+                                    title: "Расширение мышления! 🎓",
+                                    icon: "🌟",
+                                    text: "Вы сняли ограничение времени как гипотезу, открыв пространство для креатива. Анна переходит от защиты к генерации идей.",
+                                    impact: { trust: 20, result: 25 }
+                                },
+                                employee_reaction: "Ну, если думать широко... Можно автоматизировать часть настройки через шаблоны. Или создать библиотеку готовых решений для типовых кейсов."
+                            },
+                            {
+                                text: "Времени нет — это отговорка. Давай найдем решение, которое работает в рамках текущих ресурсов.",
+                                type: "directive",
+                                feedback: {
+                                    title: "Обвинение в отговорках",
+                                    icon: "❌",
+                                    text: "Вы назвали объективное ограничение «отговоркой». Анна чувствует обесценивание. Вместо сотрудничества вы получаете сопротивление.",
+                                    impact: { trust: -20, result: -10 }
+                                },
+                                employee_reaction: "Это не отговорка, это реальность. У меня три проекта в работе. Может, стоит сначала решить вопрос с ресурсами?"
+                            }
+                        ]
+                    },
+                    will: {
+                        title: "Этап 4: Will — Фиксируем договоренности",
+                        context: "Задача: закрепить конкретный план действий, несмотря на сопротивление.",
+                        employee: "Ладно, попробую сделать библиотеку шаблонов. Но не обещаю, что успею быстро.",
+                        choices: [
+                            {
+                                text: "Хорошо, делай как успеешь. Главное — попробовать.",
+                                type: "weak",
+                                feedback: {
+                                    title: "Размытые обязательства",
+                                    icon: "🤷",
+                                    text: "Вы не зафиксировали конкретику. «Как успеешь» = никогда. Анна получила сигнал, что это не приоритет. Вероятность выполнения — 10%.",
+                                    impact: { trust: -5, result: -15 }
+                                },
+                                employee_reaction: "Окей, учту."
+                            },
+                            {
+                                text: "Отлично! Давай договоримся: к следующей пятнице ты создашь 3 базовых шаблона для самых частых кейсов. Это реально? Что нужно от меня для поддержки?",
+                                type: "grow",
+                                feedback: {
+                                    title: "Мощное закрытие! 🏆",
+                                    icon: "🎉",
+                                    text: "Вы зафиксировали конкретный результат, дедлайн и спросили про поддержку. Анна видит, что вы не просто требуете, а готовы помочь. Это создает ответственность.",
+                                    impact: { trust: 25, result: 30 }
+                                },
+                                employee_reaction: "3 шаблона за неделю — реально. Мне нужен доступ к аналитике использования, чтобы выбрать правильные кейсы."
+                            },
+                            {
+                                text: "Я жду конкретный результат к следующей неделе. Без «если» и «но».",
+                                type: "directive",
+                                feedback: {
+                                    title: "Давление без поддержки",
+                                    icon: "🚫",
+                                    text: "Вы поставили ультиматум. Анна может формально выполнить, но мотивация убита. Коучинг — это про «вместе», а не про «я сказал».",
+                                    impact: { trust: -15, result: 5 }
+                                },
+                                employee_reaction: "Хорошо, сделаю. Но если что-то пойдет не так — это будет на вас."
+                            }
+                        ]
+                    }
+                }
+            }
+        };
+
+        // State
+        let selectedCharacter = null;
+        let currentStage = 'intro';
+        let trust = 50;
+        let result = 50;
+        const history = [];
+
+        // Initialize
+        function init() {
+            selectedCharacter = null;
+            currentStage = 'intro';
+            trust = 50;
+            result = 50;
+            history.length = 0;
+            updateMetrics();
+            renderCharacterSelect();
+        }
+
+        function renderCharacterSelect() {
+            const content = document.getElementById('content');
+            content.innerHTML = `
+                <div class="grow-trainer__card">
+                    <h2 class="grow-trainer__stage-title">Выберите сотрудника</h2>
+                    <div class="grow-trainer__context">
+                        С кем будете практиковать коучинговый разговор? Выберите уровень сложности:
+                    </div>
+                    <div class="grow-trainer__character-grid">
+                        ${Object.entries(characters).map(([id, char]) => `
+                            <div class="grow-trainer__character-card" onclick="selectCharacter('${id}')">
+                                <div class="grow-trainer__character-emoji">${char.emoji}</div>
+                                <h3 class="grow-trainer__character-name">${char.name}</h3>
+                                <p class="grow-trainer__character-desc">${char.description}</p>
+                                <div class="grow-trainer__character-badge">${char.difficulty}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectCharacter(characterId) {
+            selectedCharacter = characterId;
+            renderIntro();
+        }
+
+        function renderIntro() {
+            const scenario = scenarios[selectedCharacter];
+            const character = characters[selectedCharacter];
+            const content = document.getElementById('content');
+            content.innerHTML = `
+                <div class="grow-trainer__card">
+                    <div class="grow-trainer__character-header">
+                        <span class="grow-trainer__character-emoji-large">${character.emoji}</span>
+                        <div>
+                            <h3 class="grow-trainer__character-name-large">${character.name}</h3>
+                            <p class="grow-trainer__character-difficulty">${character.difficulty}</p>
+                        </div>
+                    </div>
+                    <h2 class="grow-trainer__stage-title">Кейс для практики</h2>
+                    <div class="grow-trainer__context">${scenario.intro.context}</div>
+                    <div class="grow-trainer__employee-speech">${scenario.intro.employee}</div>
+                    <div class="grow-trainer__cta">
+                        <button class="grow-trainer__btn grow-trainer__btn--primary" onclick="startTraining()">
+                            Начать разговор
+                        </button>
+                        <button class="grow-trainer__btn grow-trainer__btn--secondary" onclick="init()">
+                            Сменить сотрудника
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function startTraining() {
+            currentStage = 'goal';
+            updateProgress();
+            renderStage('goal');
+        }
+
+        function renderStage(stageId) {
+            const scenario = scenarios[selectedCharacter];
+            const character = characters[selectedCharacter];
+            const stage = scenario.stages[stageId];
+            const content = document.getElementById('content');
+            
+            content.innerHTML = `
+                <div class="grow-trainer__card">
+                    <div class="grow-trainer__character-badge-small">
+                        ${character.emoji} ${character.name}
+                    </div>
+                    <h2 class="grow-trainer__stage-title">${stage.title}</h2>
+                    <div class="grow-trainer__context">${stage.context}</div>
+                    <div class="grow-trainer__employee-speech">${stage.employee}</div>
+                    <div class="grow-trainer__choices">
+                        ${stage.choices.map((choice, index) => `
+                            <div class="grow-trainer__choice" onclick="selectChoice('${stageId}', ${index})">
+                                ${choice.text}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            // Re-trigger animation
+            setTimeout(() => {
+                const card = content.querySelector('.grow-trainer__card');
+                if (card) {
+                    card.style.animation = 'none';
+                    setTimeout(() => {
+                        card.style.animation = 'slideUp 0.6s ease both';
+                    }, 10);
+                }
+            }, 10);
+        }
+
+        function selectChoice(stageId, choiceIndex) {
+            const scenario = scenarios[selectedCharacter];
+            const choice = scenario.stages[stageId].choices[choiceIndex];
+            
+            // Save to history
+            history.push({
+                stage: stageId,
+                choice: choice.text,
+                type: choice.type
+            });
+
+            // Update metrics
+            trust = Math.max(0, Math.min(100, trust + choice.feedback.impact.trust));
+            result = Math.max(0, Math.min(100, result + choice.feedback.impact.result));
+            updateMetrics();
+
+            // Show feedback (with employee reaction if exists)
+            showFeedback(choice.feedback, choice.employee_reaction);
+
+            // Store next stage for after feedback
+            const stages = ['goal', 'reality', 'options', 'will'];
+            const currentIndex = stages.indexOf(stageId);
+            window.nextStage = currentIndex < stages.length - 1 ? stages[currentIndex + 1] : 'results';
+        }
+
+        function showFeedback(feedback, employeeReaction) {
+            const feedbackEl = document.getElementById('feedback');
+            const character = characters[selectedCharacter];
+            
+            document.getElementById('feedback-icon').textContent = feedback.icon;
+            document.getElementById('feedback-title').textContent = feedback.title;
+            
+            let feedbackHTML = `<p class="grow-trainer__feedback-text">${feedback.text}</p>`;
+            
+            // Add employee reaction if exists (for challenging scenarios)
+            if (employeeReaction) {
+                feedbackHTML += `
+                    <div class="grow-trainer__employee-reaction">
+                        <div class="grow-trainer__employee-reaction-header">
+                            ${character.emoji} <strong>${character.name}:</strong>
+                        </div>
+                        <div class="grow-trainer__employee-reaction-text">
+                            "${employeeReaction}"
+                        </div>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('feedback-content').innerHTML = feedbackHTML;
+            
+            setTimeout(() => {
+                feedbackEl.classList.add('show');
+            }, 300);
+        }
+
+        function closeFeedback() {
+            const feedbackEl = document.getElementById('feedback');
+            feedbackEl.classList.remove('show');
+            
+            setTimeout(() => {
+                if (window.nextStage === 'results') {
+                    showResults();
+                } else {
+                    currentStage = window.nextStage;
+                    updateProgress();
+                    renderStage(window.nextStage);
+                }
+            }, 300);
+        }
+
+        function updateProgress() {
+            const steps = document.querySelectorAll('.grow-trainer__progress-step');
+            const stages = ['goal', 'reality', 'options', 'will'];
+            const currentIndex = stages.indexOf(currentStage);
+            
+            steps.forEach((step, index) => {
+                if (index < currentIndex) {
+                    step.classList.add('completed');
+                    step.classList.remove('active');
+                } else if (index === currentIndex) {
+                    step.classList.add('active');
+                    step.classList.remove('completed');
+                } else {
+                    step.classList.remove('active', 'completed');
+                }
+            });
+        }
+
+        function updateMetrics() {
+            document.getElementById('trust-bar').style.width = trust + '%';
+            document.getElementById('result-bar').style.width = result + '%';
+        }
+
+        function showResults() {
+            const character = characters[selectedCharacter];
+            
+            // Mark all as completed
+            document.querySelectorAll('.grow-trainer__progress-step').forEach(step => {
+                step.classList.add('completed');
+                step.classList.remove('active');
+            });
+
+            // Calculate level
+            const avgScore = (trust + result) / 2;
+            let level, emoji, summary;
+            
+            // Different messages for different characters
+            const characterNote = selectedCharacter === 'anna' 
+                ? " Вы справились со сложным сотрудником — это высший уровень коучинга!" 
+                : "";
+            
+            if (avgScore >= 80) {
+                level = "Коуч-мастер 🏆";
+                emoji = "🌟";
+                summary = `Вы показали отличное владение моделью GROW!${characterNote} Ваши вопросы открывают пространство для размышлений и помогают сотруднику брать ответственность за развитие. <strong>Ключевые сильные стороны:</strong> умение задавать открытые вопросы, создание безопасной среды для диалога, фокус на самостоятельности сотрудника.`;
+            } else if (avgScore >= 60) {
+                level = "Опытный менеджер";
+                emoji = "💪";
+                summary = `Вы на верном пути! Уже понимаете разницу между директивным управлением и коучингом.${selectedCharacter === 'anna' ? " С сопротивляющимся сотрудником это особенно важный навык." : ""} <strong>Что улучшить:</strong> чаще используйте открытые вопросы вместо советов, давайте сотруднику больше пространства для самостоятельных решений.`;
+            } else {
+                level = "Начинающий коуч";
+                emoji = "🌱";
+                summary = `Начало положено! Вы видите потенциал коучингового подхода.${selectedCharacter === 'anna' ? " Работа с сопротивлением требует практики — не останавливайтесь!" : ""} <strong>Следующий шаг:</strong> практикуйтесь заменять утверждения на вопросы. Вместо "Сделай так" попробуйте "Какие варианты ты видишь?". Это откроет диалог.`;
+            }
+
+            const content = document.getElementById('content');
+            content.innerHTML = `
+                <div class="grow-trainer__card grow-trainer__results">
+                    <div class="grow-trainer__character-badge-small">
+                        ${character.emoji} Диалог с ${character.name}
+                    </div>
+                    <div class="grow-trainer__results-badge">${emoji}</div>
+                    <h2 class="grow-trainer__results-title">Результат</h2>
+                    <div class="grow-trainer__results-level">${level}</div>
+                    <div class="grow-trainer__results-summary">${summary}</div>
+                    <div class="grow-trainer__cta">
+                        <button class="grow-trainer__btn grow-trainer__btn--primary" onclick="downloadCheatsheet()">
+                            Скачать чек-лист GROW
+                        </button>
+                        <button class="grow-trainer__btn grow-trainer__btn--secondary" onclick="init()">
+                            Попробовать с другим сотрудником
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function downloadCheatsheet() {
+            const character = characters[selectedCharacter];
+            
+            // Generate text summary
+            const cheatsheet = `
+ЧЕК-ЛИСТ: МОДЕЛЬ GROW ДЛЯ ОБРАТНОЙ СВЯЗИ
+==========================================
+
+Ваш тренировочный кейс: ${character.name}
+Уровень сложности: ${character.difficulty}
+
+🎯 G — GOAL (Цель)
+Вместо: "Все отлично!"
+Спроси: "Что бы ты изменил, если бы было больше времени?"
+Цель: Перевести фокус с оценки на развитие
+
+${selectedCharacter === 'anna' ? '💡 Совет для сопротивляющихся: признайте результат, но сместите фокус на рост через вопросы\n' : ''}
+🔍 R — REALITY (Реальность)
+Вместо: "Давай в следующий раз сделаешь лучше"
+Спроси: "Что именно могло бы изменить результат?"
+Цель: Помочь самому осознать ситуацию
+
+${selectedCharacter === 'anna' ? '💡 Совет для сопротивляющихся: не обесценивайте опыт, работайте с конкретикой\n' : ''}
+💡 O — OPTIONS (Варианты)
+Вместо: "Сделай вот так..."
+Спроси: "Какие варианты решения ты видишь?"
+Цель: Стимулировать генерацию собственных идей
+
+${selectedCharacter === 'anna' ? '💡 Совет для сопротивляющихся: снимайте ограничения как гипотезу, расширяйте мышление\n' : ''}
+✅ W — WILL (Действия)
+Вместо: "Ок, жду к пятнице"
+Спроси: "Что конкретно сделаешь? Какая поддержка нужна?"
+Цель: Создать конкретный план и ответственность
+
+==========================================
+Ваш результат: Доверие ${trust}%, Результат ${result}%
+
+${selectedCharacter === 'anna' 
+    ? 'Работа с сопротивляющимися сотрудниками требует терпения и мастерства.\nПродолжайте практиковать!\n' 
+    : 'Практикуйте GROW на каждой встрече 1:1!\n'}
+Следующий шаг: попробуйте ${selectedCharacter === 'anna' ? 'легкий уровень с Максимом' : 'сложный уровень с Анной'}
+            `.trim();
+
+            // Create download
+            const blob = new Blob([cheatsheet], { type: 'text/plain; charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `GROW_checklist_${character.name}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Start
+        init();
+    </script>
+</body>
+</html>
